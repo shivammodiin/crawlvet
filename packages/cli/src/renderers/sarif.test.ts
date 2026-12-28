@@ -85,10 +85,34 @@ describe('SARIF 2.1.0 renderer', () => {
       expect(rule.helpUri).toBe(
         `https://github.com/shivammodiin/crawlvet/blob/main/docs/checks.md#${definition.key}`,
       );
-      expect(rule.help.markdown).toContain('### Rollback');
       const playbook = getPlaybook(definition.id);
-      expect(playbook).toBeDefined();
-      expect(rule.help.markdown).toContain(playbook?.title ?? '');
+      if (playbook === undefined) {
+        throw new Error(`Missing playbook for ${rule.id}`);
+      }
+      const { text, markdown } = rule.help;
+      const platforms = { generic: 'Generic', wordpress: 'WordPress', cloudflare: 'Cloudflare' };
+      const plainSteps = playbook.steps.map(
+        (step, i) => `${i + 1}. [${platforms[step.platform]}] ${step.text}`,
+      );
+      const markdownSteps = playbook.steps.map(
+        (step, i) => `${i + 1}. **${platforms[step.platform]}:** ${step.text}`,
+      );
+      expect(text, rule.id).toContain(`Steps:\n${plainSteps.join('\n')}\n\n`);
+      expect(text, rule.id).toContain(`\n\nExpected signal: ${playbook.expectedSignal}\n\n`);
+      expect(text, rule.id).toContain(
+        `\n\nRe-check window: T+${playbook.verificationDays} days\n\n`,
+      );
+      expect(text, rule.id).toContain(`\n\nRollback: ${playbook.rollback}`);
+
+      expect(markdown, rule.id).toContain(`## ${playbook.title}\n`);
+      expect(markdown, rule.id).toContain(`### Steps\n${markdownSteps.join('\n')}\n\n`);
+      expect(markdown, rule.id).toContain(
+        `\n\n### Expected signal\n${playbook.expectedSignal}\n\n`,
+      );
+      expect(markdown, rule.id).toContain(
+        `- **Re-check window:** T+${playbook.verificationDays}\n`,
+      );
+      expect(markdown, rule.id).toContain(`\n\n### Rollback\n${playbook.rollback}`);
       expect(rule.properties.checkId).toBe(definition.id);
     }
   });
