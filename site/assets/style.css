@@ -1320,6 +1320,13 @@ textarea::placeholder {
   border-color: var(--ink);
 }
 
+.bot-cell-btn:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  position: relative;
+  z-index: 1;
+}
+
 .bot-cell-btn[aria-pressed="true"] {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px var(--accent);

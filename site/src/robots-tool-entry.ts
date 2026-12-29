@@ -415,8 +415,9 @@ function initRobotsTool(): void {
     inspector.setAttribute('role', 'region');
     inspector.setAttribute('aria-label', 'Winning Rule Inspector');
     inspector.setAttribute('aria-live', 'polite');
+    inspector.setAttribute('aria-atomic', 'true');
 
-    const renderInspector = (key: string, shouldJump: boolean): void => {
+    const renderInspector = (key: string): void => {
       const trace = traceMap.get(key);
       if (!trace) return;
       inspector.replaceChildren();
@@ -454,9 +455,6 @@ function initRobotsTool(): void {
           selectTextareaLine(input, jumpLine);
         });
         inspector.append(jumpBtn);
-        if (shouldJump) {
-          selectTextareaLine(input, jumpLine);
-        }
       }
     };
 
@@ -507,7 +505,7 @@ function initRobotsTool(): void {
             for (const other of allCellButtons) {
               other.setAttribute('aria-pressed', other === btn ? 'true' : 'false');
             }
-            renderInspector(cellKey, true);
+            renderInspector(cellKey);
           });
 
           allCellButtons.push(btn);
@@ -518,7 +516,7 @@ function initRobotsTool(): void {
       resultsContainer.append(groupEl);
     }
 
-    renderInspector(selectedCellKey, false);
+    renderInspector(selectedCellKey);
 
     const configSnippet = buildConfigSnippet(analysis.bots);
     if (configOut) configOut.value = configSnippet;
